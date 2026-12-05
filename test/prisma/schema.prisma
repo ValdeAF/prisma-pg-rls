@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id        Int           @id @default(autoincrement())
+  slug      String        @unique
+  projects  Project[]
+  tasks     Task[]
+  metas     ProjectMeta[]
+  auditLogs AuditLog[]
+}
+
+model Project {
+  id       Int          @id @default(autoincrement())
+  tenantId Int
+  name     String
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tasks    Task[]
+  meta     ProjectMeta?
+
+  @@index([tenantId])
+}
+
+model ProjectMeta {
+  id        Int     @id @default(autoincrement())
+  tenantId  Int
+  projectId Int     @unique
+  data      Json
+  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model Task {
+  id        Int     @id @default(autoincrement())
+  tenantId  Int
+  projectId Int
+  title     String
+  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([projectId])
+}
+
+model AuditLog {
+  id       Int     @id @default(autoincrement())
+  tenantId Int?
+  action   String
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model SystemConfig {
+  id    Int    @id @default(autoincrement())
+  key   String @unique
+  value String
+}

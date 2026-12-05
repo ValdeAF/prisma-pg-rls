@@ -1,0 +1,75 @@
+{
+  "name": "prisma-pg-rls",
+  "version": "0.1.0",
+  "description": "Defense-in-depth multi-tenant PostgreSQL Row-Level Security (RLS) for Prisma (5, 6, 7+)",
+  "author": "Valdemar",
+  "license": "MIT",
+  "keywords": [
+    "prisma",
+    "postgresql",
+    "postgres",
+    "rls",
+    "row-level-security",
+    "multi-tenant",
+    "multi-tenancy",
+    "security"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "prisma-pg-rls": "./dist/cli.cjs"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "sql",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "@prisma/client": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@prisma/client": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@prisma/client": "^6.6.0",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "pg": "^8.13.1",
+    "prisma": "^6.6.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate --schema=test/prisma/schema.prisma",
+    "db:push": "prisma db push --schema=test/prisma/schema.prisma --force-reset --skip-generate",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit",
+    "test:integration": "vitest run test/rls.integration.test.ts test/nested-writes.test.ts test/triggers.test.ts",
+    "test:compat": "node test/compat/run-compat.mjs",
+    "prepublishOnly": "npm run typecheck && npm run build"
+  }
+}
